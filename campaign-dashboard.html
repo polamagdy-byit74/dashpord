@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>داشبورد الكامبين - جملتك</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+  :root {
+    --bg: #0F1117;
+    --surface: #1A1D27;
+    --surface2: #22263A;
+    --gold: #C49A22;
+    --gold-light: #E8B830;
+    --green: #22C55E;
+    --red: #EF4444;
+    --blue: #3B82F6;
+    --text: #F0F0F0;
+    --text-muted: #8892A4;
+    --border: #2A2D3E;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .header h1 {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+  }
+
+  .header p {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 700px;
+    margin: 0 auto 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .card.full { grid-column: 1 / -1; }
+
+  .card label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .card input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+    text-align: right;
+  }
+
+  .card input:focus { border-color: var(--gold); }
+
+  .card .hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .calc-btn {
+    display: block;
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto 24px;
+    padding: 16px;
+    background: var(--gold);
+    color: #111;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .calc-btn:hover { background: var(--gold-light); }
+
+  .results {
+    max-width: 700px;
+    margin: 0 auto;
+    display: none;
+  }
+
+  .results.show { display: block; }
+
+  .results-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .result-card.highlight {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #1A1D27, #22180A);
+  }
+
+  .result-card.green { border-color: var(--green); }
+  .result-card.red { border-color: var(--red); }
+  .result-card.blue { border-color: var(--blue); }
+
+  .result-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .result-value {
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .result-value.gold { color: var(--gold-light); }
+  .result-value.green { color: var(--green); }
+  .result-value.red { color: var(--red); }
+  .result-value.blue { color: var(--blue); }
+
+  .result-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .verdict {
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .verdict.profit {
+    background: rgba(34, 197, 94, 0.1);
+    border: 1.5px solid var(--green);
+  }
+
+  .verdict.loss {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1.5px solid var(--red);
+  }
+
+  .verdict.break {
+    background: rgba(234, 184, 48, 0.1);
+    border: 1.5px solid var(--gold);
+  }
+
+  .verdict-icon { font-size: 36px; margin-bottom: 8px; }
+
+  .verdict-title {
+    font-size: 20px;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .verdict-sub { font-size: 13px; color: var(--text-muted); }
+
+  .advice-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .advice-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+  }
+
+  .advice-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .advice-item .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .kpi {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .kpi-label { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
+  .kpi-val { font-size: 18px; font-weight: 900; }
+
+  @media(max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+    .result-grid { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📊 داشبورد الكامبين</h1>
+  <p>حط الأرقام وهيحسبلك كل حاجة تلقائي</p>
+</div>
+
+<!-- INPUT SECTION -->
+<div class="grid">
+
+  <div class="card">
+    <label>💰 سعر البيع (جنيه)</label>
+    <input type="number" id="sellPrice" placeholder="1300" value="1300">
+  </div>
+
+  <div class="card">
+    <label>📦 تكلفة المنتج من تاجر (جنيه)</label>
+    <input type="number" id="productCost" placeholder="900" value="900">
+  </div>
+
+  <div class="card">
+    <label>🚚 تكلفة الشحن (جنيه)</label>
+    <input type="number" id="shippingCost" placeholder="95" value="95">
+  </div>
+
+  <div class="card">
+    <label>📢 إجمالي مصاريف الإعلان (جنيه)</label>
+    <input type="number" id="adSpend" placeholder="298">
+  </div>
+
+  <div class="card">
+    <label>🎯 عدد الـ Leads</label>
+    <input type="number" id="leads" placeholder="3">
+  </div>
+
+  <div class="card">
+    <label>✅ عدد الأوردرات المؤكدة</label>
+    <input type="number" id="orders" placeholder="2">
+    <p class="hint">اللي اتأكدوا واستلموا فعلاً</p>
+  </div>
+
+  <div class="card full">
+    <label>📅 عدد أيام الكامبين</label>
+    <input type="number" id="days" placeholder="3" value="3">
+  </div>
+
+</div>
+
+<button class="calc-btn" onclick="calculate()">⚡ احسبلي</button>
+
+<!-- RESULTS -->
+<div class="results" id="results">
+
+  <div class="results-title">📈 نتائج الكامبين</div>
+
+  <!-- VERDICT -->
+  <div class="verdict" id="verdict">
+    <div class="verdict-icon" id="verdictIcon"></div>
+    <div class="verdict-title" id="verdictTitle"></div>
+    <div class="verdict-sub" id="verdictSub"></div>
+  </div>
+
+  <!-- MAIN NUMBERS -->
+  <div class="result-grid">
+    <div class="result-card highlight">
+      <div class="result-label">صافي الربح الكلي</div>
+      <div class="result-value gold" id="netProfit">—</div>
+      <div class="result-sub">بعد كل المصاريف</div>
+    </div>
+    <div class="result-card">
+      <div class="result-label">ربح كل أوردر</div>
+      <div class="result-value gold" id="profitPerOrder">—</div>
+      <div class="result-sub">بعد الإعلان والشحن</div>
+    </div>
+    <div class="result-card blue">
+      <div class="result-label">تكلفة كل Lead</div>
+      <div class="result-value blue" id="cpl">—</div>
+      <div class="result-sub">Cost per Lead</div>
+    </div>
+    <div class="result-card blue">
+      <div class="result-label">تكلفة كل أوردر</div>
+      <div class="result-value blue" id="cpo">—</div>
+      <div class="result-sub">Cost per Order</div>
+    </div>
+    <div class="result-card green">
+      <div class="result-label">معدل التحويل</div>
+      <div class="result-value green" id="convRate">—</div>
+      <div class="result-sub">Leads → أوردرات</div>
+    </div>
+    <div class="result-card">
+      <div class="result-label">الـ ROAS</div>
+      <div class="result-value gold" id="roas">—</div>
+      <div class="result-sub">عائد كل جنيه إعلان</div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="advice-card">
+    <div class="advice-title">🎯 حدود الكامبين</div>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">أقصى تكلفة Lead مقبولة</div>
+        <div class="kpi-val" id="maxCpl" style="color: var(--gold-light)">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">أقصى تكلفة أوردر مقبولة</div>
+        <div class="kpi-val" id="maxCpo" style="color: var(--gold-light)">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">ميزانية يومية مقترحة</div>
+        <div class="kpi-val" id="suggestBudget" style="color: var(--green)">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADVICE -->
+  <div class="advice-card" id="adviceCard">
+    <div class="advice-title">💡 نصايح لتحسين الكامبين</div>
+    <div id="adviceList"></div>
+  </div>
+
+</div>
+
+<script>
+function calculate() {
+  const sellPrice = parseFloat(document.getElementById('sellPrice').value) || 0;
+  const productCost = parseFloat(document.getElementById('productCost').value) || 0;
+  const shippingCost = parseFloat(document.getElementById('shippingCost').value) || 0;
+  const adSpend = parseFloat(document.getElementById('adSpend').value) || 0;
+  const leads = parseFloat(document.getElementById('leads').value) || 0;
+  const orders = parseFloat(document.getElementById('orders').value) || 0;
+  const days = parseFloat(document.getElementById('days').value) || 1;
+
+  if (!sellPrice || !productCost || !adSpend || !leads || !orders) {
+    alert('من فضلك اكمل كل الحقول');
+    return;
+  }
+
+  // Calculations
+  const grossProfit = sellPrice - productCost - shippingCost;
+  const totalRevenue = orders * sellPrice;
+  const totalCosts = orders * (productCost + shippingCost) + adSpend;
+  const netProfit = totalRevenue - totalCosts;
+  const profitPerOrder = grossProfit - (adSpend / orders);
+  const cpl = adSpend / leads;
+  const cpo = adSpend / orders;
+  const convRate = (orders / leads) * 100;
+  const roas = totalRevenue / adSpend;
+  const maxCpl = grossProfit * (orders / leads) * 0.7;
+  const maxCpo = grossProfit * 0.7;
+  const suggestBudget = Math.round((adSpend / days) * 1.5);
+
+  // Display results
+  document.getElementById('netProfit').textContent = formatNum(netProfit) + ' ج';
+  document.getElementById('profitPerOrder').textContent = formatNum(profitPerOrder) + ' ج';
+  document.getElementById('cpl').textContent = formatNum(cpl) + ' ج';
+  document.getElementById('cpo').textContent = formatNum(cpo) + ' ج';
+  document.getElementById('convRate').textContent = convRate.toFixed(0) + '%';
+  document.getElementById('roas').textContent = roas.toFixed(1) + 'x';
+  document.getElementById('maxCpl').textContent = formatNum(maxCpl) + ' ج';
+  document.getElementById('maxCpo').textContent = formatNum(maxCpo) + ' ج';
+  document.getElementById('suggestBudget').textContent = suggestBudget + ' ج/يوم';
+
+  // Color netProfit
+  const netEl = document.getElementById('netProfit');
+  if (netProfit > 0) netEl.style.color = 'var(--green)';
+  else if (netProfit < 0) netEl.style.color = 'var(--red)';
+
+  // Verdict
+  const verdict = document.getElementById('verdict');
+  verdict.className = 'verdict';
+  if (netProfit > 0) {
+    verdict.classList.add('profit');
+    document.getElementById('verdictIcon').textContent = '🟢';
+    document.getElementById('verdictTitle').textContent = 'الكامبين رابح! ربحت ' + formatNum(netProfit) + ' جنيه';
+    document.getElementById('verdictSub').textContent = 'استمر وزود الميزانية بالتدريج';
+  } else if (netProfit < 0) {
+    verdict.classList.add('loss');
+    document.getElementById('verdictIcon').textContent = '🔴';
+    document.getElementById('verdictTitle').textContent = 'الكامبين خسران بـ ' + formatNum(Math.abs(netProfit)) + ' جنيه';
+    document.getElementById('verdictSub').textContent = 'محتاج تعدل في الكريتيف أو الاستهداف';
+  } else {
+    verdict.classList.add('break');
+    document.getElementById('verdictIcon').textContent = '🟡';
+    document.getElementById('verdictTitle').textContent = 'على الحافة - مش رابح ولا خسران';
+    document.getElementById('verdictSub').textContent = 'محتاج تحسين بسيط';
+  }
+
+  // Advice
+  const advices = [];
+  if (cpl > maxCpl) advices.push('تكلفة الـ Lead (' + formatNum(cpl) + ' ج) عالية، جرب كريتيف جديد أو ضيق الاستهداف.');
+  if (convRate < 40) advices.push('معدل التحويل (' + convRate.toFixed(0) + '%) منخفض، اتصل بالعملاء أسرع.');
+  if (convRate >= 60) advices.push('معدل التحويل ممتاز (' + convRate.toFixed(0) + '%)، زود الميزانية بـ 20-30%.');
+  if (roas >= 3) advices.push('الـ ROAS (' + roas.toFixed(1) + 'x) ممتاز جداً، الكامبين يستاهل تزويد الميزانية.');
+  if (roas < 2) advices.push('الـ ROAS (' + roas.toFixed(1) + 'x) ضعيف، راجع التسعير أو التكاليف.');
+  if (cpo < maxCpo) advices.push('تكلفة الأوردر (' + formatNum(cpo) + ' ج) كويسة ومقبولة.');
+  if (netProfit > 0) advices.push('الميزانية اليومية المقترحة ' + suggestBudget + ' جنيه لتحقيق نتايج أحسن.');
+
+  const adviceList = document.getElementById('adviceList');
+  adviceList.innerHTML = advices.map(a => `<div class="advice-item"><div class="dot"></div><span>${a}</span></div>`).join('');
+
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function formatNum(n) {
+  return Math.round(n).toLocaleString('ar-EG');
+}
+</script>
+</body>
+</html>
